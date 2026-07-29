@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "generate": "node src/data/generateQuestions.js",
+    "generate:ai": "node src/data/generateWithAI.js",
     "seed": "node src/db/seed.js"
   },
   "dependencies": {

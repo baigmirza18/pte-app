@@ -1,5 +1,5 @@
-import { v4 as uuid } from 'uuid';
-import db, { initSchema } from '../db/db.js';
+import { initSchema } from '../db/db.js';
+import { row, insertRows } from './dbInsert.js';
 import {
   TOPICS, ACADEMIC_ADJECTIVES, ACADEMIC_VERBS, CONNECTORS,
   BLANK_WORD_GROUPS, SHORT_QA, ESSAY_PROMPT_STEMS, SWT_OPENERS,
@@ -7,17 +7,6 @@ import {
 } from './pools.js';
 
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
-
-function row({ section, task_type, difficulty, prompt, answer_key, time_limit_seconds, word_count = null }) {
-  return {
-    id: uuid(),
-    section, task_type, difficulty,
-    prompt: JSON.stringify(prompt),
-    answer_key: JSON.stringify(answer_key || {}),
-    time_limit_seconds,
-    word_count
-  };
-}
 
 // ---------- shared passage builders ----------
 
@@ -416,11 +405,6 @@ const GENERATORS = [
   ['listening:write_from_dictation', genWriteFromDictation],
 ];
 
-const INSERT_SQL = `
-  INSERT INTO questions (id, section, task_type, difficulty, prompt, answer_key, time_limit_seconds, word_count)
-  VALUES (:id, :section, :task_type, :difficulty, :prompt, :answer_key, :time_limit_seconds, :word_count)
-`;
-
 async function generateAll(perType = 150) {
   let total = 0;
   for (const [label, fn] of GENERATORS) {
@@ -436,12 +420,7 @@ async function generateAll(perType = 150) {
       seen.add(key);
       rows.push(r);
     }
-    // Batch in chunks to stay well under any single-request statement limits.
-    const CHUNK = 100;
-    for (let i = 0; i < rows.length; i += CHUNK) {
-      const chunk = rows.slice(i, i + CHUNK);
-      await db.batch(chunk.map(r => ({ sql: INSERT_SQL, args: r })), 'write');
-    }
+    await insertRows(rows);
     total += rows.length;
     console.log(`  ${label}: ${rows.length} items`);
   }
