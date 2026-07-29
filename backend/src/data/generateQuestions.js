@@ -147,8 +147,8 @@ function genEssay() {
 
 // ---------- READING ----------
 
-function buildBlankTemplate(topic) {
-  const options = [
+function getBlankTemplates(topic) {
+  return [
     { text: t => `A recent ${t.W} in ${topic} funding has raised concerns among local communities.`, group: 'change_nouns' },
     { text: t => `Experts believe that ${topic} will ${t.W} the way industries operate within a decade.`, group: 'verbs' },
     { text: t => `The ${t.W} growth of ${topic} has drawn attention from researchers worldwide.`, group: 'adjectives' },
@@ -156,24 +156,33 @@ function buildBlankTemplate(topic) {
     { text: t => `A ${t.W} body of evidence now supports new approaches to ${topic}.`, group: 'adjectives' },
     { text: t => `Policymakers must ${t.W} the risks associated with ${topic} before acting.`, group: 'verbs' },
   ];
-  return pick(options);
+}
+
+// Shuffles the template pool and returns `count` of them with no repeats within a single
+// passage (falls back to cycling only if more blanks are requested than templates exist).
+function pickDistinctTemplates(topic, count) {
+  const shuffled = getBlankTemplates(topic).sort(() => Math.random() - 0.5);
+  const out = [];
+  for (let i = 0; i < count; i++) out.push(shuffled[i % shuffled.length]);
+  return out;
 }
 
 function genFillBlanksRW() {
   const topic = pick(TOPICS);
   const numBlanks = 3 + Math.floor(Math.random() * 3);
+  const templates = pickDistinctTemplates(topic, numBlanks);
   const sentences = [];
   const answer_key = {};
   const optionsMap = {};
-  for (let i = 1; i <= numBlanks; i++) {
-    const tmpl = buildBlankTemplate(topic);
+  templates.forEach((tmpl, idx) => {
+    const i = idx + 1;
     const correct = pick(BLANK_WORD_GROUPS[tmpl.group]);
     const distractors = pickN(BLANK_WORD_GROUPS[tmpl.group].filter(w => w !== correct), 3);
     const choices = [...distractors, correct].sort(() => Math.random() - 0.5);
     sentences.push(tmpl.text({ W: `{{${i}}}` }));
     answer_key[i] = choices.indexOf(correct);
     optionsMap[i] = choices;
-  }
+  });
   return row({
     section: 'reading', task_type: 'fill_blanks_rw',
     difficulty: numBlanks > 4 ? 'hard' : 'medium',
@@ -186,16 +195,17 @@ function genFillBlanksRW() {
 function genFillBlanksRO() {
   const topic = pick(TOPICS);
   const numBlanks = 4 + Math.floor(Math.random() * 3);
+  const templates = pickDistinctTemplates(topic, numBlanks);
   const sentences = [];
   const answer_key = {};
   const wordBank = [];
-  for (let i = 1; i <= numBlanks; i++) {
-    const tmpl = buildBlankTemplate(topic);
+  templates.forEach((tmpl, idx) => {
+    const i = idx + 1;
     const correct = pick(BLANK_WORD_GROUPS[tmpl.group]);
     sentences.push(tmpl.text({ W: `{{${i}}}` }));
     answer_key[i] = correct;
     wordBank.push(correct);
-  }
+  });
   // add a few distractor words from random groups
   const allWords = Object.values(BLANK_WORD_GROUPS).flat();
   wordBank.push(...pickN(allWords.filter(w => !wordBank.includes(w)), 3));
@@ -300,7 +310,7 @@ function genFillBlanksListening() {
   const displayParts = [];
   const fullParts = [];
   for (let i = 1; i <= numBlanks; i++) {
-    const tmpl = buildBlankTemplate(topic);
+    const tmpl = pick(getBlankTemplates(topic));
     const correct = pick(BLANK_WORD_GROUPS[tmpl.group]);
     fullParts.push(tmpl.text({ W: correct }));
     displayParts.push(tmpl.text({ W: `_____(${i})_____` }));
@@ -333,7 +343,7 @@ function genHighlightCorrectSummary() {
 
 function genSelectMissingWord() {
   const topic = pick(TOPICS);
-  const tmpl = buildBlankTemplate(topic);
+  const tmpl = pick(getBlankTemplates(topic));
   const correct = pick(BLANK_WORD_GROUPS[tmpl.group]);
   const fullText = tmpl.text({ W: correct });
   const audioText = fullText.replace(new RegExp(`\\b${correct}\\b(?!.*\\b${correct}\\b)`), '[BEEP]');
