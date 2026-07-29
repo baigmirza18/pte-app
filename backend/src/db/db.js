@@ -1,15 +1,20 @@
-import Database from 'better-sqlite3';
+import { createClient } from '@libsql/client';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, '../../pte.db');
 
-const db = new Database(DB_PATH);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+const isRemote = !!process.env.TURSO_DATABASE_URL;
+const url = isRemote
+  ? process.env.TURSO_DATABASE_URL
+  : `file:${process.env.DB_PATH || path.join(__dirname, '../../pte.db')}`;
 
-db.exec(`
+const db = createClient({
+  url,
+  authToken: process.env.TURSO_AUTH_TOKEN, // ignored/undefined for local file mode
+});
+
+const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
@@ -21,11 +26,11 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS questions (
   id TEXT PRIMARY KEY,
-  section TEXT NOT NULL,          -- reading | listening | speaking | writing
-  task_type TEXT NOT NULL,        -- e.g. read_aloud, essay, fill_blanks_rw, mcq_single ...
-  difficulty TEXT NOT NULL,       -- easy | medium | hard
-  prompt TEXT NOT NULL,           -- JSON blob: task-specific content
-  answer_key TEXT,                -- JSON blob: correct answers / rubric data
+  section TEXT NOT NULL,
+  task_type TEXT NOT NULL,
+  difficulty TEXT NOT NULL,
+  prompt TEXT NOT NULL,
+  answer_key TEXT,
   time_limit_seconds INTEGER NOT NULL,
   word_count INTEGER,
   created_at TEXT DEFAULT (datetime('now'))
@@ -39,10 +44,10 @@ CREATE TABLE IF NOT EXISTS attempts (
   question_id TEXT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
   section TEXT NOT NULL,
   task_type TEXT NOT NULL,
-  response TEXT,                  -- JSON blob: user's answer/transcript/essay text
-  score REAL,                     -- 0-90 scaled score for this item
+  response TEXT,
+  score REAL,
   max_score REAL,
-  score_breakdown TEXT,           -- JSON blob: sub-scores (content, fluency, etc.)
+  score_breakdown TEXT,
   time_taken_seconds INTEGER,
   created_at TEXT DEFAULT (datetime('now'))
 );
@@ -59,6 +64,15 @@ CREATE TABLE IF NOT EXISTS progress_summary (
   total_attempts INTEGER DEFAULT 0,
   updated_at TEXT DEFAULT (datetime('now'))
 );
-`);
+`;
 
+export async function initSchema() {
+  if (!isRemote) {
+    await db.execute('PRAGMA journal_mode = WAL');
+  }
+  await db.execute('PRAGMA foreign_keys = ON');
+  await db.executeMultiple(SCHEMA);
+}
+
+export { isRemote };
 export default db;

@@ -1,5 +1,5 @@
 import { v4 as uuid } from 'uuid';
-import db from '../db/db.js';
+import db, { initSchema } from '../db/db.js';
 import {
   TOPICS, ACADEMIC_ADJECTIVES, ACADEMIC_VERBS, CONNECTORS,
   BLANK_WORD_GROUPS, SHORT_QA, ESSAY_PROMPT_STEMS, SWT_OPENERS,
@@ -7,10 +7,6 @@ import {
 } from './pools.js';
 
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
-const insert = db.prepare(`
-  INSERT INTO questions (id, section, task_type, difficulty, prompt, answer_key, time_limit_seconds, word_count)
-  VALUES (@id, @section, @task_type, @difficulty, @prompt, @answer_key, @time_limit_seconds, @word_count)
-`);
 
 function row({ section, task_type, difficulty, prompt, answer_key, time_limit_seconds, word_count = null }) {
   return {
@@ -410,11 +406,12 @@ const GENERATORS = [
   ['listening:write_from_dictation', genWriteFromDictation],
 ];
 
-function generateAll(perType = 150) {
-  const insertMany = db.transaction((rows) => {
-    for (const r of rows) insert.run(r);
-  });
+const INSERT_SQL = `
+  INSERT INTO questions (id, section, task_type, difficulty, prompt, answer_key, time_limit_seconds, word_count)
+  VALUES (:id, :section, :task_type, :difficulty, :prompt, :answer_key, :time_limit_seconds, :word_count)
+`;
 
+async function generateAll(perType = 150) {
   let total = 0;
   for (const [label, fn] of GENERATORS) {
     const rows = [];
@@ -429,7 +426,12 @@ function generateAll(perType = 150) {
       seen.add(key);
       rows.push(r);
     }
-    insertMany(rows);
+    // Batch in chunks to stay well under any single-request statement limits.
+    const CHUNK = 100;
+    for (let i = 0; i < rows.length; i += CHUNK) {
+      const chunk = rows.slice(i, i + CHUNK);
+      await db.batch(chunk.map(r => ({ sql: INSERT_SQL, args: r })), 'write');
+    }
     total += rows.length;
     console.log(`  ${label}: ${rows.length} items`);
   }
@@ -438,4 +440,6 @@ function generateAll(perType = 150) {
 
 // Allow: node generateQuestions.js [perType]
 const perTypeArg = parseInt(process.argv[2], 10);
-generateAll(Number.isFinite(perTypeArg) ? perTypeArg : 150);
+await initSchema();
+await generateAll(Number.isFinite(perTypeArg) ? perTypeArg : 150);
+process.exit(0);
