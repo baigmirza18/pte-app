@@ -39,4 +39,4 @@ export const api = {
   insights: () => request('/attempts/insights'),
 };
 
-export { getToken };
+export { getToken, BASE_URL };

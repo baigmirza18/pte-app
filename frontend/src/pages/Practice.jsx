@@ -123,7 +123,7 @@ export default function Practice() {
 }
 
 function TaskBody({ question, response, setResponse, running, onStart, disabled }) {
-  const { task_type, prompt } = question;
+  const { id: questionId, task_type, prompt } = question;
   const set = (patch) => setResponse((r) => ({ ...r, ...patch }));
 
   switch (task_type) {
@@ -143,7 +143,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
     case 'repeat_sentence':
       return (
         <>
-          <AudioPlayer text={prompt.text} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.text} />
           {running
             ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
             : <Hint text="Listen to the sentence, then repeat it exactly." />}
@@ -153,7 +153,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
       return (
         <>
           <h4 style={{ marginBottom: 12 }}>{prompt.title}</h4>
-          <AudioPlayer text={prompt.text} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.text} />
           {running
             ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
             : <Hint text="Listen to the lecture, then record your retelling." />}
@@ -172,7 +172,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
     case 'answer_short_question':
       return (
         <>
-          <AudioPlayer text={prompt.question} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.question} />
           {running
             ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
             : <Hint text="Listen to the question, then answer in a single word or short phrase." />}
@@ -183,7 +183,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
       return (
         <>
           <p style={{ ...passageStyle, marginBottom: 14 }}>{prompt.situationText}</p>
-          <AudioPlayer text={prompt.situationText} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.situationText} />
           {running
             ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
             : <Hint text="Review the situation, then respond appropriately." />}
@@ -193,7 +193,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
       return (
         <>
           <h4 style={{ marginBottom: 12 }}>{prompt.title}</h4>
-          <AudioPlayer text={prompt.discussionText} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.discussionText} />
           {running
             ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
             : <Hint text="Listen to the discussion, then summarize the key points and viewpoints." />}
@@ -263,7 +263,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
       return (
         <>
           {task_type === 'mcq_single_listening'
-            ? <AudioPlayer text={prompt.audioText} />
+            ? <AudioPlayer questionId={questionId} fallbackText={prompt.audioText} />
             : <p style={passageStyle}>{prompt.passage}</p>}
           <p style={{ fontWeight: 600, margin: '16px 0 10px' }}>{prompt.question}</p>
           {prompt.options.map((opt, i) => (
@@ -284,7 +284,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
       return (
         <>
           {task_type === 'mcq_multiple_listening'
-            ? <AudioPlayer text={prompt.audioText} />
+            ? <AudioPlayer questionId={questionId} fallbackText={prompt.audioText} />
             : <p style={passageStyle}>{prompt.passage}</p>}
           <p style={{ fontWeight: 600, margin: '16px 0 10px' }}>{prompt.question}</p>
           {prompt.options.map((opt, i) => (
@@ -331,7 +331,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
       const words = (response.text || '').trim().split(/\s+/).filter(Boolean).length;
       return (
         <>
-          <AudioPlayer text={prompt.audioText} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.audioText} />
           <p style={{ fontSize: 13, color: 'var(--ink-soft)', margin: '14px 0 8px' }}>{prompt.instructions}</p>
           <textarea
             rows={5}
@@ -347,7 +347,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
     case 'fill_blanks_listening':
       return (
         <>
-          <AudioPlayer text={prompt.audioText} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.audioText} />
           <p style={{ ...passageStyle, marginTop: 16 }}>
             {(() => {
               const parts = prompt.displayText.split(/(_____\(\d+\)_____)/g);
@@ -371,7 +371,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
     case 'highlight_correct_summary':
       return (
         <>
-          <AudioPlayer text={prompt.audioText} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.audioText} />
           <p style={{ fontWeight: 600, margin: '16px 0 10px' }}>Which summary best matches the recording?</p>
           {prompt.options.map((opt, i) => (
             <label key={i} style={optionRowStyle}>
@@ -385,7 +385,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
     case 'select_missing_word':
       return (
         <>
-          <AudioPlayer text={prompt.fullTextForTTS} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.fullTextForTTS} />
           <p style={{ ...passageStyle, marginTop: 16, fontStyle: 'italic' }}>{prompt.audioText}</p>
           <p style={{ fontWeight: 600, margin: '16px 0 10px' }}>What word completes the recording?</p>
           {prompt.options.map((opt, i) => (
@@ -404,7 +404,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
       });
       return (
         <>
-          <AudioPlayer text={prompt.audioText} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.audioText} />
           <p style={{ fontSize: 13, color: 'var(--ink-soft)', margin: '14px 0 10px' }}>
             Click every word in the transcript below that does not match what you heard.
           </p>
@@ -430,7 +430,7 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
     case 'write_from_dictation':
       return (
         <>
-          <AudioPlayer text={prompt.audioText} />
+          <AudioPlayer questionId={questionId} fallbackText={prompt.audioText} />
           <input
             style={{ width: '100%', marginTop: 16, padding: 12, borderRadius: 8, border: '1px solid var(--line)', fontSize: 14 }}
             value={response.text || ''}
