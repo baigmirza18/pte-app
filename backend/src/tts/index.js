@@ -31,10 +31,13 @@ function hashString(str) {
   return Math.abs(hash);
 }
 
-export async function pickVoiceForQuestion(questionId) {
+// Generalized: `seed` can be a question ID (for single-voice questions) or a composite
+// string like `${questionId}:speaker-A` (for assigning distinct voices to each speaker
+// in a multi-speaker discussion) — same deterministic hashing either way.
+export async function pickVoice(seed) {
   const provider = activeProvider();
   if (!provider) return null;
-  return provider.getVoiceForQuestion(questionId, hashString);
+  return provider.getVoiceForQuestion(seed, hashString);
 }
 
 export async function generateSpeech(text, voice) {
