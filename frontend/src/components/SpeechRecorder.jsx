@@ -7,8 +7,14 @@ const SpeechRecognition = typeof window !== 'undefined'
 
 export function SpeechRecorder({ transcript, onTranscriptChange, disabled }) {
   const [recording, setRecording] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [supported] = useState(!!SpeechRecognition);
   const recognitionRef = useRef(null);
+  // The Web Speech API has no native pause/resume — each start() begins a fresh session
+  // whose results are indexed from zero, so without this we'd lose whatever was
+  // recognized before pausing. This holds the transcript accumulated from all sessions
+  // prior to the current one; the current session's text gets appended to it.
+  const committedRef = useRef('');
 
   useEffect(() => {
     if (!SpeechRecognition) return;
@@ -17,11 +23,12 @@ export function SpeechRecorder({ transcript, onTranscriptChange, disabled }) {
     rec.interimResults = true;
     rec.lang = 'en-US';
     rec.onresult = (event) => {
-      let finalText = '';
+      let sessionText = '';
       for (let i = 0; i < event.results.length; i++) {
-        finalText += event.results[i][0].transcript + ' ';
+        sessionText += event.results[i][0].transcript + ' ';
       }
-      onTranscriptChange(finalText.trim());
+      const combined = (committedRef.current ? committedRef.current + ' ' : '') + sessionText.trim();
+      onTranscriptChange(combined.trim());
     };
     rec.onend = () => setRecording(false);
     recognitionRef.current = rec;
@@ -30,13 +37,34 @@ export function SpeechRecorder({ transcript, onTranscriptChange, disabled }) {
 
   function start() {
     if (!supported) return;
+    committedRef.current = '';
     onTranscriptChange('');
     recognitionRef.current.start();
     setRecording(true);
+    setPaused(false);
   }
-  function stop() {
-    recognitionRef.current?.stop();
+
+  function pause() {
+    committedRef.current = transcript; // snapshot what's been recognized so far
+    try { recognitionRef.current?.stop(); } catch { /* already stopped, harmless */ }
     setRecording(false);
+    setPaused(true);
+  }
+
+  function resume() {
+    // committedRef already holds everything recognized before this pause — the new
+    // session's onresult will append to it rather than overwrite.
+    recognitionRef.current.start();
+    setRecording(true);
+    setPaused(false);
+  }
+
+  function restart() {
+    try { recognitionRef.current?.stop(); } catch { /* already stopped, harmless */ }
+    committedRef.current = '';
+    onTranscriptChange('');
+    setRecording(false);
+    setPaused(false);
   }
 
   if (!supported) {
@@ -58,22 +86,31 @@ export function SpeechRecorder({ transcript, onTranscriptChange, disabled }) {
 
   return (
     <div>
-      <button
-        onClick={recording ? stop : start}
-        disabled={disabled}
-        style={{
-          display: 'inline-flex', alignItems: 'center', gap: 8,
-          padding: '10px 18px', borderRadius: 999, border: 'none',
-          background: recording ? 'var(--coral)' : 'var(--ink)',
-          color: '#fff', fontWeight: 600, fontSize: 14,
-        }}
-      >
-        <span style={{
-          width: 10, height: 10, borderRadius: recording ? 3 : 999,
-          background: '#fff', display: 'inline-block'
-        }} />
-        {recording ? 'Stop recording' : 'Start recording'}
-      </button>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        {!recording && !paused && (
+          <button onClick={start} disabled={disabled} style={btnStyle('start')}>
+            <Dot state="start" />
+            Start recording
+          </button>
+        )}
+        {recording && (
+          <button onClick={pause} disabled={disabled} style={btnStyle('pause')}>
+            <Dot state="pause" />
+            Pause
+          </button>
+        )}
+        {paused && (
+          <button onClick={resume} disabled={disabled} style={btnStyle('start')}>
+            <Dot state="start" />
+            Resume
+          </button>
+        )}
+        {(recording || paused) && (
+          <button onClick={restart} disabled={disabled} style={ghostBtnStyle}>
+            Restart
+          </button>
+        )}
+      </div>
       {transcript && (
         <p style={{ marginTop: 12, fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.5 }}>
           <strong style={{ color: 'var(--ink)' }}>Heard: </strong>{transcript}
@@ -82,6 +119,29 @@ export function SpeechRecorder({ transcript, onTranscriptChange, disabled }) {
     </div>
   );
 }
+
+function Dot({ state }) {
+  return (
+    <span style={{
+      width: 10, height: 10, borderRadius: state === 'pause' ? 3 : 999,
+      background: '#fff', display: 'inline-block'
+    }} />
+  );
+}
+
+function btnStyle(state) {
+  return {
+    display: 'inline-flex', alignItems: 'center', gap: 8,
+    padding: '10px 18px', borderRadius: 999, border: 'none',
+    background: state === 'pause' ? 'var(--coral)' : 'var(--ink)',
+    color: '#fff', fontWeight: 600, fontSize: 14,
+  };
+}
+
+const ghostBtnStyle = {
+  padding: '10px 18px', borderRadius: 999, border: '1px solid var(--line)',
+  background: 'var(--paper-raised)', color: 'var(--ink)', fontWeight: 600, fontSize: 14,
+};
 
 const textareaStyle = {
   width: '100%', padding: 12, borderRadius: 8, border: '1px solid var(--line)',
