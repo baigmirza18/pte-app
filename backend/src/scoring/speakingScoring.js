@@ -24,29 +24,40 @@ export function scoreSpeaking(taskType, response, answerKey, timeTakenSeconds, t
     case 'write_from_dictation': {
       const overlap = wordOverlapScore(transcript, answerKey.text);
       const contentScore = overlap.total ? overlap.matched / overlap.total : 0;
-      const composite = contentScore * 0.65 + fluency * 0.35;
+      // If nothing was recognized at all, the score must be 0 — fluency (which is purely
+      // timing-based) should never be able to produce points on its own for a silent or
+      // empty submission. Fluency only matters as a modifier ON TOP OF actual content.
+      const composite = contentScore > 0 ? contentScore * 0.65 + fluency * 0.35 : 0;
       return {
         score: Math.round(composite * 90), maxScore: 90,
         breakdown: {
           wordsMatched: overlap.matched, wordsTotal: overlap.total,
           fluencyEstimate: Math.round(fluency * 100) / 100,
-          note: 'Heuristic score from browser speech-to-text transcript, not official PTE audio scoring.'
+          note: transcript.trim()
+            ? 'Heuristic score from browser speech-to-text transcript, not official PTE audio scoring.'
+            : 'No speech was detected in your recording, so this scored 0.'
         }
       };
     }
     case 'describe_image':
-    case 'retell_lecture': {
+    case 'retell_lecture':
+    case 'respond_to_situation':
+    case 'summarize_group_discussion': {
       const keyPoints = answerKey.keyPoints || [];
       const lower = transcript.toLowerCase();
       const hit = keyPoints.filter(kp => kp.split(' ').some(w => normalizeWord(w) && lower.includes(normalizeWord(w))));
       const contentScore = keyPoints.length ? hit.length / keyPoints.length : 0.4;
-      const composite = contentScore * 0.6 + fluency * 0.4;
+      // Same fix as above: zero key points hit (typically an empty/silent transcript)
+      // must force a 0 score rather than letting fluency alone produce points.
+      const composite = (hit.length > 0 || !keyPoints.length) ? contentScore * 0.6 + fluency * 0.4 : 0;
       return {
         score: Math.round(composite * 90), maxScore: 90,
         breakdown: {
           keyPointsHit: hit.length, keyPointsTotal: keyPoints.length,
           fluencyEstimate: Math.round(fluency * 100) / 100,
-          note: 'Heuristic score from browser speech-to-text transcript, not official PTE audio scoring.'
+          note: transcript.trim()
+            ? 'Heuristic score from browser speech-to-text transcript, not official PTE audio scoring.'
+            : 'No speech was detected in your recording, so this scored 0.'
         }
       };
     }

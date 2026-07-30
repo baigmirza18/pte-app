@@ -6,6 +6,7 @@ import { asyncHandler } from '../middleware/asyncHandler.js';
 import { scoreObjective } from '../scoring/objectiveScoring.js';
 import { scoreSummarizeWrittenText, scoreEssay } from '../scoring/writingScoring.js';
 import { scoreSpeaking } from '../scoring/speakingScoring.js';
+import { generateFeedback, AI_FEEDBACK_TYPES } from '../scoring/aiFeedback.js';
 import { TASK_TIPS, SECTION_TIPS } from '../data/tips.js';
 
 const router = Router();
@@ -17,6 +18,7 @@ const OBJECTIVE_TYPES = new Set([
 ]);
 const SPEAKING_TYPES = new Set([
   'read_aloud', 'repeat_sentence', 'describe_image', 'retell_lecture', 'answer_short_question',
+  'respond_to_situation', 'summarize_group_discussion',
 ]);
 const DICTATION_LIKE = new Set(['write_from_dictation']);
 
@@ -78,6 +80,15 @@ router.post('/', requireAuth, asyncHandler(async (req, res) => {
   } else {
     return res.status(400).json({ error: `Unknown task type: ${q.task_type}` });
   }
+
+  // AI feedback is a bonus layer on top of the deterministic score above — never blocks
+  // or changes scoring, and silently returns null if no API key is configured.
+  let promptForFeedback;
+  try { promptForFeedback = JSON.parse(q.prompt); } catch { promptForFeedback = {}; }
+  const aiFeedback = AI_FEEDBACK_TYPES.has(q.task_type)
+    ? await generateFeedback(q.task_type, promptForFeedback, response, result)
+    : null;
+  if (aiFeedback) result.breakdown = { ...result.breakdown, aiFeedback };
 
   const id = uuid();
   await db.execute({

@@ -5,6 +5,8 @@ export const TASK_TIPS = {
   describe_image: 'Use a fixed structure every time: overview sentence, 2-3 key data points, a closing sentence on the overall trend. Structure matters more than vocabulary variety here.',
   retell_lecture: 'Take note of just 3-4 keywords while listening instead of trying to write full sentences — you\'ll retell more fluently from keywords than from a transcript you\'re reading back.',
   answer_short_question: 'These reward speed and confidence over completeness — answer in 1-3 words the instant you know it rather than second-guessing.',
+  respond_to_situation: 'Address the situation directly in your first sentence, use a natural, polite tone appropriate to who you\'re speaking to, and close with a clear next step — don\'t just describe the problem, resolve it.',
+  summarize_group_discussion: 'Track who agrees with whom rather than every individual point — the score rewards capturing the overall shape of the discussion (points of agreement, disagreement, and resolution) over transcribing every speaker.',
   summarize_written_text: 'Practice compressing the passage\'s main clause into a single grammatical sentence — one subject, one main verb, secondary points as subordinate clauses.',
   essay: 'Build a simple 4-paragraph skeleton (intro with thesis, 2 body paragraphs each with one example, conclusion restating position) and reuse it — content organization is scored, so consistency helps more than creative structure.',
   fill_blanks_rw: 'Read the whole sentence before choosing an answer — the correct word is often determined by words that appear after the blank, not just before it.',

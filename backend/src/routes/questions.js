@@ -5,7 +5,7 @@ import { asyncHandler } from '../middleware/asyncHandler.js';
 const router = Router();
 
 const TASK_TYPES_BY_SECTION = {
-  speaking: ['read_aloud', 'repeat_sentence', 'describe_image', 'retell_lecture', 'answer_short_question'],
+  speaking: ['read_aloud', 'repeat_sentence', 'describe_image', 'retell_lecture', 'answer_short_question', 'respond_to_situation', 'summarize_group_discussion'],
   writing: ['summarize_written_text', 'essay'],
   reading: ['fill_blanks_rw', 'fill_blanks_ro', 'mcq_single', 'mcq_multiple', 'reorder_paragraphs'],
   listening: ['summarize_spoken_text', 'mcq_single_listening', 'mcq_multiple_listening', 'fill_blanks_listening',

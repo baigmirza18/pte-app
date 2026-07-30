@@ -129,6 +129,24 @@ export function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+// Scenario stems for "Respond to a Situation" (added to PTE Academic Aug 2025).
+// Each describes a real-world situation the speaker must respond to appropriately —
+// {W} is a placeholder for a person/role, {topic} for a subject-matter hook where useful.
+export const SITUATION_STEMS = [
+  'You borrowed a {W}\'s laptop charger and accidentally damaged it. Call and explain what happened, apologize, and offer to fix the situation.',
+  'You are going to miss an important {topic} class due to a doctor\'s appointment. Leave a voicemail for your {W} explaining the situation and asking what you\'ll need to catch up on.',
+  'A {W} asks for your honest opinion on a presentation about {topic} they just gave, which had some weak points. Respond diplomatically but honestly.',
+  'You need to ask your {W} for an extension on a {topic} assignment due to unforeseen circumstances. Explain the situation and make your request politely.',
+  'Your {W} invited you to an event that conflicts with a prior commitment related to {topic}. Decline politely and suggest an alternative.',
+  'You noticed a {W} made a factual error during a discussion about {topic}. Politely point out the mistake without embarrassing them.',
+  'A new {W} joining your {topic} project seems overwhelmed. Offer to help and suggest how they might get up to speed.',
+  'You want to recommend a change to how your team approaches {topic} to your {W}. Explain your suggestion and its benefits.',
+  'You accidentally scheduled two meetings about {topic} at the same time, one with a {W}. Call to reschedule and apologize for the confusion.',
+  'A {W} asks you to explain a complex concept in {topic} to someone unfamiliar with the subject. Give a clear, simple explanation.',
+];
+
+export const SITUATION_ROLES = ['classmate', 'colleague', 'professor', 'manager', 'neighbor', 'teammate', 'client', 'roommate'];
+
 export function pickN(arr, n) {
   const copy = [...arr];
   const out = [];
