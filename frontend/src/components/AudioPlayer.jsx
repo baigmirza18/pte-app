@@ -1,21 +1,21 @@
 import { useState } from 'react';
-import { speak } from './SpeechRecorder';
+import { speakText } from '../lib/tts';
 
 export function AudioPlayer({ text, onPlayed }) {
   const [played, setPlayed] = useState(false);
   const [playing, setPlaying] = useState(false);
 
-  function handlePlay() {
+  async function handlePlay() {
     if (typeof window === 'undefined' || !window.speechSynthesis) {
       alert('Speech synthesis is not supported in this browser.');
       return;
     }
     setPlaying(true);
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = 0.95;
-    utter.onend = () => { setPlaying(false); setPlayed(true); onPlayed?.(); };
-    window.speechSynthesis.speak(utter);
+    const started = await speakText(text, {
+      rate: 0.95,
+      onEnd: () => { setPlaying(false); setPlayed(true); onPlayed?.(); },
+    });
+    if (!started) setPlaying(false);
   }
 
   return (

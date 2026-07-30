@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { speakText } from '../lib/tts';
 
 const SpeechRecognition = typeof window !== 'undefined'
   ? (window.SpeechRecognition || window.webkitSpeechRecognition)
@@ -87,10 +88,6 @@ const textareaStyle = {
   fontFamily: 'var(--font-body)', fontSize: 14, resize: 'vertical'
 };
 
-export function speak(text, { rate = 0.95 } = {}) {
-  if (typeof window === 'undefined' || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.rate = rate;
-  window.speechSynthesis.speak(utter);
+export function speak(text, opts = {}) {
+  return speakText(text, opts);
 }
