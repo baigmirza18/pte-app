@@ -4,6 +4,7 @@ import { TicketCard } from '../components/TicketCard';
 const LABELS = {
   read_aloud: 'Read Aloud', repeat_sentence: 'Repeat Sentence', describe_image: 'Describe Image',
   retell_lecture: 'Retell Lecture', answer_short_question: 'Answer Short Question',
+  respond_to_situation: 'Respond to a Situation', summarize_group_discussion: 'Summarize Group Discussion',
   summarize_written_text: 'Summarize Written Text', essay: 'Essay',
   fill_blanks_rw: 'Fill in the Blanks (Reading & Writing)', fill_blanks_ro: 'Fill in the Blanks (Reading)',
   mcq_single: 'Multiple Choice (Single Answer)', mcq_multiple: 'Multiple Choice (Multiple Answers)',
@@ -18,6 +19,7 @@ const SECTION_ORDER = ['speaking', 'writing', 'reading', 'listening'];
 const SECTION_TITLE = { speaking: 'Speaking', writing: 'Writing', reading: 'Reading', listening: 'Listening' };
 const TIME_LIMITS = {
   read_aloud: 40, repeat_sentence: 15, describe_image: 40, retell_lecture: 40, answer_short_question: 10,
+  respond_to_situation: 40, summarize_group_discussion: 120,
   summarize_written_text: 600, essay: 1200,
   fill_blanks_rw: 120, fill_blanks_ro: 120, mcq_single: 90, mcq_multiple: 120, reorder_paragraphs: 120,
   summarize_spoken_text: 600, mcq_single_listening: 60, mcq_multiple_listening: 60, fill_blanks_listening: 90,

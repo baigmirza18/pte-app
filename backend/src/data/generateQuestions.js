@@ -3,6 +3,7 @@ import { row, insertRows } from './dbInsert.js';
 import {
   TOPICS, ACADEMIC_ADJECTIVES, ACADEMIC_VERBS, CONNECTORS,
   BLANK_WORD_GROUPS, SHORT_QA, ESSAY_PROMPT_STEMS, SWT_OPENERS,
+  SITUATION_STEMS, SITUATION_ROLES,
   pick, pickN, capitalize
 } from './pools.js';
 
@@ -104,6 +105,45 @@ function genAnswerShortQuestion() {
     prompt: { question },
     answer_key: { answer },
     time_limit_seconds: 10
+  });
+}
+
+// Added to PTE Academic Aug 2025 — both are audio-prompt, spoken-response tasks.
+
+function genRespondToSituation() {
+  const topic = pick(TOPICS);
+  const role = pick(SITUATION_ROLES);
+  const situationText = pick(SITUATION_STEMS)
+    .replace(/\{W\}/g, role)
+    .replace(/\{topic\}/g, topic);
+  return row({
+    section: 'speaking', task_type: 'respond_to_situation',
+    difficulty: pick(DIFFICULTIES),
+    prompt: { situationText },
+    answer_key: { keyPoints: ['appropriate tone', 'addresses the situation directly', 'clear request or explanation', 'polite closing'] },
+    time_limit_seconds: 40
+  });
+}
+
+function genSummarizeGroupDiscussion() {
+  const topic = pick(TOPICS);
+  const speakers = ['Speaker A', 'Speaker B', 'Speaker C'];
+  const turns = [
+    `${speakers[0]}: I think ${topic} is one of the most important areas we should focus on right now, mainly because it ${pick(ACADEMIC_VERBS)} broader outcomes across the field.`,
+    `${speakers[1]}: I agree it matters, but I'm not sure the current approach to ${topic} is ${pick(ACADEMIC_ADJECTIVES)} enough to justify more investment yet.`,
+    `${speakers[2]}: ${pick(CONNECTORS)}, some early results suggest the opposite — that ${topic} is already showing measurable benefits.`,
+    `${speakers[0]}: That's fair, but I still think we need more evidence before drawing firm conclusions about ${topic}.`,
+    `${speakers[1]}: Maybe a middle ground is to pilot a smaller-scale version of ${topic} first and evaluate before scaling up.`,
+    `${speakers[2]}: That seems like a reasonable compromise everyone could agree on.`,
+  ];
+  const discussionText = turns.join(' ');
+  return row({
+    section: 'speaking', task_type: 'summarize_group_discussion',
+    difficulty: pick(DIFFICULTIES),
+    prompt: { title: capitalize(topic), discussionText },
+    answer_key: { keyPoints: [topic, 'differing viewpoints presented', 'point of agreement or compromise', 'overall discussion purpose'] },
+    time_limit_seconds: 120,
+    word_count: discussionText.split(/\s+/).length
   });
 }
 
@@ -388,6 +428,8 @@ const GENERATORS = [
   ['speaking:describe_image', genDescribeImage],
   ['speaking:retell_lecture', genRetellLecture],
   ['speaking:answer_short_question', genAnswerShortQuestion],
+  ['speaking:respond_to_situation', genRespondToSituation],
+  ['speaking:summarize_group_discussion', genSummarizeGroupDiscussion],
   ['writing:summarize_written_text', genSummarizeWrittenText],
   ['writing:essay', genEssay],
   ['reading:fill_blanks_rw', genFillBlanksRW],

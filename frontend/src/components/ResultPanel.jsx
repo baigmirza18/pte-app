@@ -16,7 +16,7 @@ export function ResultPanel({ result }) {
         <span style={{ color: 'var(--ink-soft)', fontSize: 14 }}>/ {Math.round(result.max_score)} scaled points</span>
       </div>
       <div style={{ fontSize: 13, color: 'var(--ink-soft)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {Object.entries(result.breakdown || {}).filter(([k]) => k !== 'note').map(([k, v]) => (
+        {Object.entries(result.breakdown || {}).filter(([k]) => k !== 'note' && k !== 'aiFeedback').map(([k, v]) => (
           <div key={k}>
             <strong style={{ color: 'var(--ink)' }}>{k.replace(/([A-Z])/g, ' $1')}:</strong>{' '}
             {Array.isArray(v) ? v.join(', ') : String(v)}
@@ -28,6 +28,23 @@ export function ResultPanel({ result }) {
           {result.breakdown.note}
         </p>
       )}
+      {result.breakdown?.aiFeedback && (
+        <div style={{
+          marginTop: 16, padding: 16, borderRadius: 8,
+          background: 'var(--paper-raised)', border: '1px solid var(--line)'
+        }}>
+          <div style={{
+            fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase',
+            color: 'var(--ink-soft)', marginBottom: 8
+          }}>
+            Personalized feedback
+          </div>
+          <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--ink)', margin: 0 }}>
+            {result.breakdown.aiFeedback}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
+

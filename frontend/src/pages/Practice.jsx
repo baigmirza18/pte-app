@@ -10,6 +10,7 @@ import { renderWithBlanks, optionRowStyle, selectStyle, textInputStyle } from '.
 const LABELS = {
   read_aloud: 'Read Aloud', repeat_sentence: 'Repeat Sentence', describe_image: 'Describe Image',
   retell_lecture: 'Retell Lecture', answer_short_question: 'Answer Short Question',
+  respond_to_situation: 'Respond to a Situation', summarize_group_discussion: 'Summarize Group Discussion',
   summarize_written_text: 'Summarize Written Text', essay: 'Essay',
   fill_blanks_rw: 'Fill in the Blanks (Reading & Writing)', fill_blanks_ro: 'Fill in the Blanks (Reading)',
   mcq_single: 'Multiple Choice (Single Answer)', mcq_multiple: 'Multiple Choice (Multiple Answers)',
@@ -103,7 +104,7 @@ export default function Practice() {
             {!running && <button style={primaryBtn} onClick={start}>Start question</button>}
             {running && (
               <button style={primaryBtn} onClick={handleSubmit} disabled={submitting}>
-                {submitting ? 'Scoring…' : 'Submit answer'}
+                {submitting ? 'Scoring (personalized feedback can take a few seconds)…' : 'Submit answer'}
               </button>
             )}
           </div>
@@ -127,8 +128,10 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
 
   switch (task_type) {
     // ---------- SPEAKING ----------
+    // Read Aloud is the one speaking task where the text IS shown on screen in the real
+    // exam (you're reading it aloud). Every other speaking task below is audio-only in
+    // the real exam — no transcript visible — so we use AudioPlayer instead of <p> text.
     case 'read_aloud':
-    case 'repeat_sentence':
       return (
         <>
           <p style={passageStyle}>{prompt.text}</p>
@@ -137,14 +140,23 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
             : <Hint text="Press “Start question” to begin your prep time, then record your response." />}
         </>
       );
+    case 'repeat_sentence':
+      return (
+        <>
+          <AudioPlayer text={prompt.text} />
+          {running
+            ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
+            : <Hint text="Listen to the sentence, then repeat it exactly." />}
+        </>
+      );
     case 'retell_lecture':
       return (
         <>
-          <h4 style={{ marginBottom: 10 }}>{prompt.title}</h4>
-          <p style={passageStyle}>{prompt.text}</p>
+          <h4 style={{ marginBottom: 12 }}>{prompt.title}</h4>
+          <AudioPlayer text={prompt.text} />
           {running
             ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
-            : <Hint text="Read the lecture, then record your retelling." />}
+            : <Hint text="Listen to the lecture, then record your retelling." />}
         </>
       );
     case 'describe_image':
@@ -160,10 +172,31 @@ function TaskBody({ question, response, setResponse, running, onStart, disabled 
     case 'answer_short_question':
       return (
         <>
-          <p style={{ ...passageStyle, fontWeight: 600 }}>{prompt.question}</p>
+          <AudioPlayer text={prompt.question} />
           {running
             ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
-            : <Hint text="Answer in a single word or short phrase." />}
+            : <Hint text="Listen to the question, then answer in a single word or short phrase." />}
+        </>
+      );
+    case 'respond_to_situation':
+      // Real exam shows the situation text AND plays audio of it — both modalities together.
+      return (
+        <>
+          <p style={{ ...passageStyle, marginBottom: 14 }}>{prompt.situationText}</p>
+          <AudioPlayer text={prompt.situationText} />
+          {running
+            ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
+            : <Hint text="Review the situation, then respond appropriately." />}
+        </>
+      );
+    case 'summarize_group_discussion':
+      return (
+        <>
+          <h4 style={{ marginBottom: 12 }}>{prompt.title}</h4>
+          <AudioPlayer text={prompt.discussionText} />
+          {running
+            ? <SpeechRecorder transcript={response.transcript || ''} onTranscriptChange={(t) => set({ transcript: t })} />
+            : <Hint text="Listen to the discussion, then summarize the key points and viewpoints." />}
         </>
       );
 

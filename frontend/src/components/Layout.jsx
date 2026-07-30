@@ -23,6 +23,7 @@ export function Layout({ children }) {
             <>
               <Link to="/" style={navLink}>Dashboard</Link>
               <Link to="/browse" style={navLink}>Practice</Link>
+              <Link to="/insights" style={navLink}>Insights</Link>
               <Link to="/history" style={navLink}>History</Link>
               <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{user.name}</span>
               <button
@@ -44,6 +45,15 @@ export function Layout({ children }) {
       <main style={{ flex: 1, padding: '32px', maxWidth: 1080, margin: '0 auto', width: '100%' }}>
         {children}
       </main>
+      <footer style={{
+        borderTop: '1px solid var(--line)', padding: '16px 32px', textAlign: 'center'
+      }}>
+        <p style={{ fontSize: 12, color: 'var(--ink-soft)', margin: 0 }}>
+          BoardingPass is an independent practice tool with computer-generated questions. It is not
+          affiliated with, endorsed by, or produced by Pearson. Scores are practice estimates only,
+          not official PTE results.
+        </p>
+      </footer>
     </div>
   );
 }

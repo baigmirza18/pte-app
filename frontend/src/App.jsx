@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard';
 import Browse from './pages/Browse';
 import Practice from './pages/Practice';
 import History from './pages/History';
+import Insights from './pages/Insights';
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
@@ -25,6 +26,7 @@ function AppRoutes() {
         <Route path="/browse" element={<Protected><Browse /></Protected>} />
         <Route path="/practice/:section/:taskType" element={<Protected><Practice /></Protected>} />
         <Route path="/history" element={<Protected><History /></Protected>} />
+        <Route path="/insights" element={<Protected><Insights /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

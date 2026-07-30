@@ -36,6 +36,7 @@ export const api = {
   submitAttempt: (payload) => request('/attempts', { method: 'POST', body: payload }),
   history: (params) => request(`/attempts?${new URLSearchParams(params)}`),
   summary: () => request('/attempts/summary'),
+  insights: () => request('/attempts/insights'),
 };
 
 export { getToken };

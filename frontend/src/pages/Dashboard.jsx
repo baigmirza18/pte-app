@@ -30,12 +30,20 @@ export default function Dashboard() {
           </div>
           <h1 style={{ fontSize: 32 }}>Welcome back, {user?.name?.split(' ')[0]}</h1>
         </div>
-        <Link to="/browse" style={{
-          padding: '12px 22px', borderRadius: 999, background: 'var(--ink)', color: '#fff',
-          textDecoration: 'none', fontWeight: 600, fontSize: 14
-        }}>
-          Start practicing →
-        </Link>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <Link to="/insights" style={{
+            padding: '12px 22px', borderRadius: 999, border: '1px solid var(--ink)', color: 'var(--ink)',
+            textDecoration: 'none', fontWeight: 600, fontSize: 14
+          }}>
+            View insights
+          </Link>
+          <Link to="/browse" style={{
+            padding: '12px 22px', borderRadius: 999, background: 'var(--ink)', color: '#fff',
+            textDecoration: 'none', fontWeight: 600, fontSize: 14
+          }}>
+            Start practicing →
+          </Link>
+        </div>
       </div>
 
       <div style={{
