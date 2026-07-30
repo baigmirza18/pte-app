@@ -64,6 +64,15 @@ CREATE TABLE IF NOT EXISTS progress_summary (
   total_attempts INTEGER DEFAULT 0,
   updated_at TEXT DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS audio_cache (
+  question_id TEXT PRIMARY KEY REFERENCES questions(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL DEFAULT 'unknown',
+  voice TEXT NOT NULL,
+  audio_base64 TEXT NOT NULL,
+  content_type TEXT NOT NULL DEFAULT 'audio/mpeg',
+  created_at TEXT DEFAULT (datetime('now'))
+);
 `;
 
 export async function initSchema() {
@@ -72,6 +81,16 @@ export async function initSchema() {
   }
   await db.execute('PRAGMA foreign_keys = ON');
   await db.executeMultiple(SCHEMA);
+
+  // Safe to run every startup: if audio_cache already existed from an earlier deploy
+  // without the `provider` column, add it now. If the column already exists (either
+  // because the table was just created above, or a previous run already migrated it),
+  // this fails with a "duplicate column" error, which we intentionally ignore.
+  try {
+    await db.execute(`ALTER TABLE audio_cache ADD COLUMN provider TEXT NOT NULL DEFAULT 'unknown'`);
+  } catch {
+    // column already exists — nothing to do
+  }
 }
 
 export { isRemote };
